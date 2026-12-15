@@ -7,7 +7,7 @@ interface AuthContextValue {
   api: ApiClient;
   token: string | null;
   isAuthenticated: boolean;
-  login: (input: LoginInput) => Promise<void>;
+  login: (input: LoginInput, options?: { remember?: boolean }) => Promise<void>;
   register: (input: RegisterInput) => Promise<User>;
   logout: () => void;
 }
@@ -19,9 +19,9 @@ export function AuthProvider({ children, api: injected }: { children: ReactNode;
   const api = useMemo(() => injected ?? new ApiClient(() => tokenStore.get()), [injected]);
 
   const login = useCallback(
-    async (input: LoginInput) => {
+    async (input: LoginInput, options: { remember?: boolean } = {}) => {
       const res = await api.login(input);
-      tokenStore.set(res.access_token);
+      tokenStore.set(res.access_token, options.remember);
       setToken(res.access_token);
     },
     [api],

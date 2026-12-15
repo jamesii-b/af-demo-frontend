@@ -5,7 +5,7 @@ A small React 18 + Vite + TypeScript client for the **Notes** API served by
 
 Features:
 
-- Register and log in (JWT bearer auth)
+- Register and log in (JWT bearer auth), with an optional "Remember me"
 - List your notes with pagination
 - Create, edit and delete notes
 
@@ -49,6 +49,7 @@ src/
 
 ## Security notes
 
-- The access token is kept in `sessionStorage`, so it is scoped to the tab and
-  dropped when the browser session ends. A `401` from the API clears it.
+- The access token is kept in `sessionStorage` by default, so it is scoped to
+  the tab and dropped when the browser session ends. With "Remember me" it is
+  kept in `localStorage` instead. A `401` from the API or logging out clears it.
 - Note bodies are rendered as plain text; React escapes them.

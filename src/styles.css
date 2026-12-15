@@ -54,6 +54,13 @@ label {
   font-weight: 600;
 }
 
+label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: normal;
+}
+
 input,
 textarea {
   font: inherit;
