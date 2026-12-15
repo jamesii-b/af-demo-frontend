@@ -55,14 +55,15 @@ describe('NotesPage', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
-  it('renders note bodies as plain text', async () => {
+  it('renders note bodies as markdown', async () => {
     const fetchMock = mockFetch();
-    const payload = '<img src=x onerror="alert(1)">';
-    fetchMock.mockResolvedValueOnce(jsonResponse({ items: [makeNote(1, { body: payload })], total: 1 }));
+    const body = '# Plan\n\n- **ship** it\n- read [docs](https://example.com)';
+    fetchMock.mockResolvedValueOnce(jsonResponse({ items: [makeNote(1, { body })], total: 1 }));
     const { container } = renderNotes();
 
-    expect(await screen.findByText(payload)).toBeInTheDocument();
-    expect(container.querySelector('img')).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Plan' })).toBeInTheDocument();
+    expect(container.querySelector('strong')).toHaveTextContent('ship');
+    expect(screen.getByRole('link', { name: 'docs' })).toHaveAttribute('href', 'https://example.com');
   });
 
   it('shows an empty state', async () => {

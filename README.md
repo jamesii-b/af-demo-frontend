@@ -7,7 +7,7 @@ Features:
 
 - Register and log in (JWT bearer auth)
 - List your notes with pagination
-- Create, edit and delete notes
+- Create, edit and delete notes, with Markdown formatting and a live preview
 
 ## Getting started
 
@@ -51,4 +51,3 @@ src/
 
 - The access token is kept in `sessionStorage`, so it is scoped to the tab and
   dropped when the browser session ends. A `401` from the API clears it.
-- Note bodies are rendered as plain text; React escapes them.

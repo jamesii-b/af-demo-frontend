@@ -54,6 +54,18 @@ describe('NoteEditorPage', () => {
     expect(req.body).toEqual({ title: 'Shopping', body: 'milk\neggs' });
   });
 
+  it('previews markdown before saving', async () => {
+    mockFetch();
+    renderPage(<NoteEditorPage />, { path: '/notes/new', route: '/notes/new' });
+
+    await userEvent.type(screen.getByLabelText('Body'), 'some *emphasis*');
+    await userEvent.click(screen.getByRole('tab', { name: 'Preview' }));
+    expect(screen.getByText('emphasis').tagName).toBe('EM');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Write' }));
+    expect(screen.getByLabelText('Body')).toHaveValue('some *emphasis*');
+  });
+
   it('shows a not found error for missing notes', async () => {
     mockFetch().mockResolvedValueOnce(jsonResponse({ detail: 'Note not found' }, 404));
     renderPage(<NoteEditorPage />, { path: '/notes/:id/edit', route: '/notes/404/edit' });

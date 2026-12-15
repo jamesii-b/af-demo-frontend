@@ -4,6 +4,7 @@ import type { Note } from '../api';
 import { describeError, isUnauthorized } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { NoteBody } from '../components/NoteBody';
 import { NOTES_PAGE_SIZE } from '../config';
 
 function parsePage(raw: string | null): number {
@@ -82,7 +83,7 @@ export function NotesPage() {
           {notes.map((note) => (
             <li key={note.id} className="note">
               <h2>{note.title}</h2>
-              <p className="note-body">{note.body}</p>
+              <NoteBody source={note.body} />
               <div className="note-actions">
                 <Link to={`/notes/${note.id}/edit`}>Edit</Link>
                 <button type="button" className="danger" onClick={() => void handleDelete(note)}>
