@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { describeError } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
+import { redirectTo } from '../auth/redirect';
 import { ErrorMessage } from '../components/ErrorMessage';
 
 interface LocationState {
@@ -14,9 +15,11 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state ?? {}) as LocationState;
+  const [searchParams] = useSearchParams();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -25,8 +28,13 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await login({ username: username.trim(), password });
-      navigate(state.from ?? '/notes', { replace: true });
+      await login({ username: username.trim(), password }, { remember });
+      const redirect = searchParams.get('redirect');
+      if (redirect) {
+        redirectTo(redirect);
+      } else {
+        navigate(state.from ?? '/notes', { replace: true });
+      }
     } catch (err) {
       setError(describeError(err));
       setSubmitting(false);
@@ -58,6 +66,10 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+        </label>
+        <label className="checkbox">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          Remember me
         </label>
         <ErrorMessage message={error} />
         <button type="submit" disabled={submitting}>
