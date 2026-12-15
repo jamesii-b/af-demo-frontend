@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { describeError, isUnauthorized } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { NoteBody } from '../components/NoteBody';
 
 const MAX_TITLE_LENGTH = 200;
 
@@ -18,6 +19,7 @@ export function NoteEditorPage() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState(false);
 
   useEffect(() => {
     if (noteId === null) return;
@@ -87,10 +89,31 @@ export function NoteEditorPage() {
             required
           />
         </label>
-        <label>
-          Body
-          <textarea name="body" rows={10} value={body} onChange={(e) => setBody(e.target.value)} />
-        </label>
+        <div className="tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={!preview} onClick={() => setPreview(false)}>
+            Write
+          </button>
+          <button type="button" role="tab" aria-selected={preview} onClick={() => setPreview(true)}>
+            Preview
+          </button>
+        </div>
+        {preview ? (
+          <NoteBody source={body} />
+        ) : (
+          <>
+            <label>
+              Body
+              <textarea
+                name="body"
+                rows={10}
+                value={body}
+                aria-describedby="body-hint"
+                onChange={(e) => setBody(e.target.value)}
+              />
+            </label>
+            <small id="body-hint">Markdown is supported.</small>
+          </>
+        )}
         <ErrorMessage message={error} />
         <div className="form-actions">
           <button type="submit" disabled={saving}>

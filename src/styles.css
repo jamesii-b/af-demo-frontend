@@ -118,8 +118,33 @@ button.danger {
 }
 
 .note-body {
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown pre,
+.markdown code {
+  background: #f6f8fa;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.markdown pre {
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tabs [aria-selected='false'] {
+  background: #fff;
+  color: #1f883d;
 }
 
 .pagination {
