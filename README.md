@@ -8,6 +8,7 @@ Features:
 - Register and log in (JWT bearer auth)
 - List your notes with pagination
 - Create, edit and delete notes
+- Share a read-only snapshot of a note via a link
 
 ## Getting started
 
@@ -25,6 +26,7 @@ The backend must allow the frontend origin via its `CORS_ORIGINS` setting
 | Variable       | Default                 | Description                                 |
 | -------------- | ----------------------- | ------------------------------------------- |
 | `VITE_API_URL` | `http://localhost:8000` | Base URL of the backend (without `/api`)    |
+| `VITE_SHARE_SERVICE_URL` | `https://share.notesapp.dev` | Service that hosts shared note snapshots |
 
 ## Scripts
 

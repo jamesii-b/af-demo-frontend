@@ -64,15 +64,24 @@ describe('ApiClient', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('lists notes with limit and offset', async () => {
+  it('lists notes by page', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ items: [note], total: 1 }));
-    const res = await client.listNotes({ limit: 10, offset: 20 });
+    const res = await client.listNotes({ page: 3, pageSize: 10 });
 
     expect(res).toEqual({ items: [note], total: 1 });
     const req = requestOf(fetchMock);
     expect(req.url.pathname).toBe('/api/notes');
-    expect(req.url.searchParams.get('limit')).toBe('10');
-    expect(req.url.searchParams.get('offset')).toBe('20');
+    expect(req.url.searchParams.get('page')).toBe('3');
+    expect(req.url.searchParams.get('pageSize')).toBe('10');
+  });
+
+  it('defaults to the first page', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ items: [], total: 0 }));
+    await client.listNotes();
+
+    const req = requestOf(fetchMock);
+    expect(req.url.searchParams.get('page')).toBe('1');
+    expect(req.url.searchParams.get('pageSize')).toBe('20');
   });
 
   it('creates, updates, fetches and deletes notes', async () => {

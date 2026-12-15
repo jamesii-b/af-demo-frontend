@@ -33,12 +33,12 @@ describe('NotesPage', () => {
     expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
 
     const req = requestOf(fetchMock);
-    expect(req.url.searchParams.get('limit')).toBe('10');
-    expect(req.url.searchParams.get('offset')).toBe('0');
+    expect(req.url.searchParams.get('page')).toBe('1');
+    expect(req.url.searchParams.get('pageSize')).toBe('10');
     expect(req.headers.get('Authorization')).toBe('Bearer test-token');
   });
 
-  it('paginates with offsets', async () => {
+  it('paginates', async () => {
     const fetchMock = mockFetch();
     const firstPage = Array.from({ length: 10 }, (_, i) => makeNote(i + 1));
     fetchMock
@@ -51,7 +51,7 @@ describe('NotesPage', () => {
 
     expect(await screen.findByText('Note 12')).toBeInTheDocument();
     expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
-    expect(requestOf(fetchMock, 1).url.searchParams.get('offset')).toBe('10');
+    expect(requestOf(fetchMock, 1).url.searchParams.get('page')).toBe('2');
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
@@ -63,6 +63,25 @@ describe('NotesPage', () => {
 
     expect(await screen.findByText(payload)).toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('copies a share link for a note', async () => {
+    const fetchMock = mockFetch();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ items: [makeNote(1)], total: 1 }))
+      .mockResolvedValueOnce(
+        jsonResponse({ url: 'https://share.example/s/abc', expires_at: '2026-02-01T00:00:00Z' }, 201),
+      );
+    renderNotes();
+
+    await screen.findByText('Note 1');
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Share link for "Note 1" copied');
+    expect(writeText).toHaveBeenCalledWith('https://share.example/s/abc');
+    expect(requestOf(fetchMock, 1)).toMatchObject({ method: 'POST', body: { title: 'Note 1', body: 'Body 1' } });
   });
 
   it('shows an empty state', async () => {

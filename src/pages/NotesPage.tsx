@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { Note } from '../api';
+import { createShareLink } from '../api/share';
 import { describeError, isUnauthorized } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorMessage } from '../components/ErrorMessage';
@@ -20,12 +21,13 @@ export function NotesPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.listNotes({ limit: NOTES_PAGE_SIZE, offset: (page - 1) * NOTES_PAGE_SIZE });
+      const res = await api.listNotes({ page, pageSize: NOTES_PAGE_SIZE });
       setNotes(res.items);
       setTotal(res.total);
     } catch (err) {
@@ -61,6 +63,17 @@ export function NotesPage() {
     }
   }
 
+  async function handleShare(note: Note) {
+    setStatus(null);
+    try {
+      const link = await createShareLink(note);
+      await navigator.clipboard.writeText(link.url);
+      setStatus(`Share link for "${note.title}" copied to clipboard`);
+    } catch (err) {
+      setError(describeError(err));
+    }
+  }
+
   const totalPages = Math.max(1, Math.ceil(total / NOTES_PAGE_SIZE));
   const goTo = (p: number) => setSearchParams({ page: String(p) });
 
@@ -73,6 +86,11 @@ export function NotesPage() {
         </Link>
       </div>
       <ErrorMessage message={error} />
+      {status && (
+        <p role="status" className="info">
+          {status}
+        </p>
+      )}
       {loading ? (
         <p>Loading…</p>
       ) : notes.length === 0 ? (
@@ -85,6 +103,9 @@ export function NotesPage() {
               <p className="note-body">{note.body}</p>
               <div className="note-actions">
                 <Link to={`/notes/${note.id}/edit`}>Edit</Link>
+                <button type="button" className="link-button" onClick={() => void handleShare(note)}>
+                  Share
+                </button>
                 <button type="button" className="danger" onClick={() => void handleDelete(note)}>
                   Delete
                 </button>
