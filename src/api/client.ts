@@ -104,8 +104,8 @@ export class ApiClient {
     return this.request('/users/me');
   }
 
-  listNotes({ limit, offset }: Pagination): Promise<NoteList> {
-    return this.request('/notes', { query: { limit, offset } });
+  listNotes({ page = 1, pageSize = 20 }: Partial<Pagination> = {}): Promise<NoteList> {
+    return this.request('/notes', { query: { page, pageSize } });
   }
 
   getNote(id: number): Promise<Note> {

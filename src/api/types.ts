@@ -44,6 +44,11 @@ export interface TokenResponse {
 }
 
 export interface Pagination {
-  limit: number;
-  offset: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface ShareLink {
+  url: string;
+  expires_at: string;
 }
